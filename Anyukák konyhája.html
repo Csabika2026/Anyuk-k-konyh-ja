@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anyukák konyhája</title>
+<meta name="claude:search" content="Magyar nyelvű receptes és menütervező oldal családoknak. Heti menüt állít össze reggelivel, ebéddel és vacsorával az otthoni hűtő és kamra alapján, és bevásárlólistát ír, ami másolható vagy Word-dokumentumba menthető.">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{--bg:#f3f7f4;--card:#fff;--ink:#23302b;--mute:#5d6e66;--line:#cfdcd4;--acc:#8e2446;--on:#fff;--sun:#f2bd3a;--check:rgba(142,36,70,.13);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17211d;--card:#202d28;--ink:#e8f0eb;--mute:#a3b5ac;--line:#384a42;--acc:#f08cab;--on:#2a0a14;--check:rgba(240,140,171,.14);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17211d;--card:#202d28;--ink:#e8f0eb;--mute:#a3b5ac;--line:#384a42;--acc:#f08cab;--on:#2a0a14;--check:rgba(240,140,171,.14);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",sans-serif}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.2;margin:0 0 .5em}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:10px;border-bottom:3px solid var(--sun)}
+nav a{color:var(--ink);text-decoration:none;padding:6px 14px;border-radius:20px;font-weight:700}
+nav a.on{background:var(--acc);color:var(--on)}
+main{max-width:920px;margin:auto;padding:20px 16px 48px}
+.hero{text-align:center;padding:72px 16px 56px}
+.hero h1::after{content:"";display:block;width:90px;height:4px;border-radius:2px;background:var(--sun);margin:18px auto 0}
+.hero h1{font-size:clamp(2rem,6vw,3.3rem);margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+button,.btn,input,select{font:inherit;border-radius:8px;border:1px solid var(--line);padding:8px 12px;background:var(--card);color:var(--ink);max-width:100%}
+button,.btn{cursor:pointer;font-weight:700;text-decoration:none;display:inline-block}
+.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
+:focus-visible{outline:3px solid var(--sun)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.row input{flex:1;min-width:160px}
+[role=status]:not(:empty){position:sticky;top:env(safe-area-inset-top,0px);background:var(--sun);color:#23302b;padding:8px 12px;border-radius:8px}
+.mute{color:var(--mute);font-size:.9rem}
+details{margin:8px 0}summary{cursor:pointer;font-weight:700}
+.meal{border-top:1px solid var(--line);padding:8px 0}
+.meal select{width:100%}
+label.chk{display:flex;gap:8px;align-items:center;padding:3px 0}
+ul{list-style:none;padding:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+.done span{text-decoration:line-through;color:var(--mute)}
+textarea{width:100%;height:160px}
+nav{border-bottom:1px solid var(--line);gap:6px;padding:14px}
+main{padding-top:28px}
+.grid{gap:18px}
+.box{border-color:transparent;border-radius:16px;padding:20px;box-shadow:0 1px 3px rgba(20,50,35,.08)}
+button,.btn,input,select{border-radius:22px}
+article.box{display:flex;flex-direction:column}
+article.box .row{margin-top:auto!important}
+nav a,button,.btn,input,select,.box{transition:background-color .25s,color .25s,transform .2s,box-shadow .25s,border-color .25s}
+@media(hover:hover){article.box:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(20,50,35,.14)}button:hover,.btn:hover{border-color:var(--acc);transform:translateY(-1px)}nav a:not(.on):hover{background:var(--check)}}
+button:active,.btn:active{transform:scale(.95)}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+@keyframes line{from{width:0}}
+.enter>*,.enter .grid>*{animation:up .5s ease-out backwards}
+.enter .grid>:nth-child(2){animation-delay:.07s}
+.enter .grid>:nth-child(3){animation-delay:.14s}
+.enter .grid>:nth-child(n+4){animation-delay:.21s}
+.enter .hero h1::after{animation:line .8s .3s ease-out backwards}
+details[open]>p,[role=status]:not(:empty){animation:up .3s ease-out}
+nav i,.short{display:none}
+@media(max-width:600px){
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:var(--card);border-top:1px solid var(--line);border-bottom:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav a{display:flex;flex-direction:column;align-items:center;padding:6px 0;border-radius:12px;font-size:.72rem}
+nav i{display:block;font-style:normal;font-size:1.3rem}
+.short{display:inline}.long{display:none}
+main{padding:16px 12px 100px}
+.hero{padding:36px 8px 28px}
+.grid{grid-template-columns:1fr;gap:12px}
+.box{padding:16px}
+button,.btn,input,select{min-height:46px}
+li button,.chk+button{min-width:46px}
+.chk{min-height:44px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none}
+.row input,.row select{flex:1 1 100%}
+.row>button.pri,.row>.btn{flex:1 1 auto;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main id="app"></main>
+<script>
+// név | étkezés (r/e/v) | hozzávalók 4 főre | elkészítés
+const R=`Rántotta|r|tojás 8 db,vaj 30 g,kenyér 8 szelet,paradicsom 2 db|Verd fel a tojást, és vajon, kis lángon kevergetve süsd meg.
+Zabkása almával|r|zabpehely 200 g,tej 8 dl,alma 2 db,méz 2 ek|Főzd a zabot a tejben 5 percig, tedd rá a reszelt almát és a mézet.
+Bundás kenyér|r|kenyér 8 szelet,tojás 4 db,tej 1 dl,olaj 1 dl|Forgasd a kenyeret tejes tojásba, és süsd aranybarnára.
+Körözöttes kenyér|r|túró 250 g,tejföl 2 dl,vöröshagyma 1 db,pirospaprika 1 tk,kenyér 8 szelet,paprika 2 db|Keverd össze a túrót a tejföllel, reszelt hagymával és paprikával.
+Joghurt gyümölccsel|r|joghurt 8 dl,banán 3 db,zabpehely 100 g|Rétegezd poharakba a joghurtot, a banánt és a zabot.
+Tejbegríz|r|búzadara 120 g,tej 1 l,cukor 2 ek,kakaópor 1 ek|Főzd a grízt a cukros tejben sűrűre, szórd meg kakaóval.
+Sajtos melegszendvics|r|kenyér 8 szelet,sajt 200 g,sonka 150 g,vaj 30 g|Vajazd meg, rakd meg, és süsd 200 fokon 10 percig.
+Gulyásleves|e|marhahús 500 g,burgonya 600 g,sárgarépa 2 db,vöröshagyma 2 db,pirospaprika 2 ek,paprika 1 db|Pirítsd a hagymát, add hozzá a húst és a paprikát, párold puhára, majd főzd készre a zöldségekkel.
+Paprikás csirke|e|csirkecomb 1 kg,vöröshagyma 2 db,pirospaprika 2 ek,tejföl 3 dl,liszt 2 ek,tészta 400 g|Párold a csirkét paprikás hagymán, a végén habard be lisztes tejföllel.
+Rántott hús krumplipürével|e|sertéskaraj 600 g,liszt 100 g,tojás 3 db,zsemlemorzsa 200 g,olaj 3 dl,burgonya 1 kg,tej 2 dl|Panírozd a hússzeleteket, süsd ki, a krumplit törd össze meleg tejjel.
+Töltött káposzta|e|savanyú káposzta 1 kg,darált hús 600 g,rizs 100 g,vöröshagyma 1 db,tejföl 3 dl,pirospaprika 1 ek|Töltsd a húsos rizst káposztalevelekbe, és lassan főzd 2 órát.
+Húsleves|e|csirkecomb 800 g,sárgarépa 4 db,petrezselyemgyökér 2 db,vöröshagyma 1 db,tészta 150 g|Hideg vízben tedd fel, és gyöngyözve főzd 2 órát.
+Bolognai spagetti|e|darált hús 500 g,tészta 500 g,paradicsomszósz 5 dl,vöröshagyma 1 db,sajt 100 g|Pirítsd le a húst a hagymával, öntsd fel szósszal, főzd 30 percig.
+Borsófőzelék|e|zöldborsó 600 g,liszt 2 ek,tej 3 dl,olaj 2 ek,tojás 4 db|Párold a borsót, habard be, és tálald tükörtojással.
+Rakott krumpli|v|burgonya 1 kg,tojás 6 db,kolbász 200 g,tejföl 4 dl|Rétegezd a főtt krumplit, tojást és kolbászt tejföllel, süsd 40 percig.
+Lecsó|v|paprika 1 kg,paradicsom 600 g,vöröshagyma 2 db,kolbász 150 g,pirospaprika 1 tk|Pirítsd a hagymát, add hozzá a paprikát, majd a paradicsomot, párold puhára.
+Túrós csusza|v|tészta 400 g,túró 500 g,tejföl 3 dl,szalonna 150 g|Forgasd a főtt tésztát tejfölbe, szórd rá a túrót és a pörcöt.
+Rizses csirke|v|csirkemell 600 g,rizs 300 g,zöldborsó 200 g,sárgarépa 2 db,olaj 3 ek|Pirítsd a csirkét, add hozzá a rizst és a zöldséget, párold fedő alatt.
+Paradicsomleves|v|paradicsomszósz 7 dl,tészta 100 g,cukor 1 ek,liszt 2 ek,olaj 2 ek|Készíts világos rántást, öntsd fel szósszal és vízzel, főzd bele a tésztát.
+Krumplis tészta|v|tészta 400 g,burgonya 500 g,vöröshagyma 1 db,pirospaprika 1 ek,olaj 3 ek|Főzd meg a paprikás krumplit, és keverd össze a tésztával.
+Palacsinta|s|liszt 250 g,tojás 3 db,tej 5 dl,cukor 1 ek,olaj 3 ek,baracklekvár 200 g|Keverd simára, pihentesd, süsd vékonyra, és töltsd meg lekvárral.
+Almás pite|s|liszt 400 g,vaj 200 g,cukor 150 g,tojás 2 db,alma 1 kg,fahéj 1 tk|Két tésztalap közé tedd a fahéjas almát, süsd 180 fokon 40 percig.
+Meggyes piskóta|s|tojás 6 db,cukor 180 g,liszt 180 g,meggy 500 g|Verd habosra a tojást a cukorral, forgasd bele a lisztet, szórd meg meggyel, süsd 30 percig.
+Túrógombóc|s|túró 500 g,búzadara 100 g,tojás 2 db,zsemlemorzsa 100 g,tejföl 3 dl,cukor 3 ek|Pihentesd a masszát, főzz gombócokat, forgasd pirított morzsába.`.split("\n").map(l=>{let[n,t,i,s]=l.split("|");return{n,t,s,i:i.split(",").map(x=>{let m=x.match(/^(.*) ([\d.]+) (.+)$/);return{n:m[1],q:+m[2],u:m[3]}})}});
+const by=n=>R.find(r=>r.n===n);
+const FR="tojás,vaj,tej,paradicsom,tejföl,túró,paprika,joghurt,sajt,sonka,marhahús,csirkecomb,csirkemell,sertéskaraj,darált hús,kolbász,szalonna,sárgarépa,petrezselyemgyökér,zöldborsó,meggy,savanyú káposzta".split(",");
+const all=()=>[...new Set([...R.flatMap(r=>r.i.map(i=>i.n)),...S.extra.map(x=>x.n)])].sort((a,b)=>a.localeCompare(b,"hu"));
+const inFridge=n=>{const x=S.extra.find(e=>e.n===n);return x?x.f:FR.includes(n)};
+const clean=v=>v.replace(/[<>&"]/g,"").trim();
+const DAYS=["Hétfő","Kedd","Szerda","Csütörtök","Péntek","Szombat","Vasárnap"],MEALS=[["r","Reggeli"],["e","Ebéd"],["v","Vacsora"]];
+let S={have:[],extra:[],own:[],menu:null,list:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem("konyha"))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem("konyha",JSON.stringify(S))}catch(e){}};
+R.push(...S.own);
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const miss=r=>r.i.filter(i=>!S.have.includes(i.n));
+const yt=n=>`<a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(n+" recept")}">▶ Videók a YouTube-on</a>`;
+const card=r=>`<article class="box"><h3>${r.n}</h3><details><summary>Recept 4 főre</summary><p>${r.i.map(line).join(", ")||"Nincs megadva hozzávaló."}</p><p>${r.s}</p></details><div class="row" style="margin:0">${yt(r.n)}<button data-add="${r.n}">Listára</button></div></article>`;
+function gen(){const used={};S.menu=DAYS.map(()=>MEALS.map(([t])=>{const best=R.filter(r=>r.t===t).map(r=>[r,(r.i.length?1-miss(r).length/r.i.length:.5)*2-(used[r.n]||0)*1.5+Math.random()*.7]).sort((a,b)=>b[1]-a[1])[0][0];used[best.n]=(used[best.n]||0)+1;return best.n}));save()}
+function add(n,q,u){const x=S.list.find(i=>i.n===n&&i.u===u&&!i.done);if(x){if(q)x.q+=q}else S.list.push({n,q,u,done:false})}
+function addDishes(names){let c=0;names.forEach(n=>miss(by(n)).forEach(i=>{add(i.n,i.q,i.u);c++}));save();return c?"Felkerült a listára, ami nincs otthon.":"Ehhez minden megvan otthon."}
+const line=i=>(i.q?`${i.q} ${i.u} `:"")+i.n;
+const text=()=>S.list.filter(i=>!i.done).map(i=>"• "+line(i)).join("\n");
+const PAGES={fooldal:"Főoldal","heti-menu":"Heti menü",receptek:"Receptek",kamra:"Hűtő és kamra",bevasarlas:"Bevásárlólista"};
+let msg="",day=(new Date().getDay()+6)%7;
+const V={
+fooldal:()=>`<div class="hero"><h1>Mit sütünk/főzünk ma?</h1></div><h2>Híres receptek</h2><div class="grid">${["Gulyásleves","Paprikás csirke","Töltött káposzta","Rántott hús krumplipürével","Lecsó","Palacsinta","Almás pite","Túrógombóc"].map(n=>card(by(n))).join("")}</div>`,
+"heti-menu":()=>{if(!S.menu)gen();return`<h1>Heti menü</h1><p class="mute">Előnyben vannak azok az ételek, amikhez a legtöbb minden megvan otthon. Bármelyiket átírhatod.</p><div class="row"><button class="pri" data-do="gen">Új menü összeállítása</button><button data-do="weekshop">Hiányzók a bevásárlólistára</button></div><section class="box" style="margin-bottom:16px"><h2>Saját étel hozzáadása</h2><div class="row"><input id="on" placeholder="Az étel neve" aria-label="Az étel neve"><select id="ot" aria-label="Étkezés">${MEALS.map(([t,l])=>`<option value="${t}">${l}</option>`).join("")}</select><select id="od" aria-label="Nap"><option value="">Nap nélkül, csak mentés</option>${DAYS.map((d,a)=>`<option value="${a}">${d}</option>`).join("")}</select></div><div class="row" style="margin:0"><input id="oi" placeholder="Hozzávalók vesszővel (nem kötelező)" aria-label="Hozzávalók"><button class="pri" data-do="own">Étel hozzáadása</button></div><ul>${S.own.map((r,k)=>`<li><span>${r.n} (${MEALS.find(m=>m[0]===r.t)[1].toLowerCase()})</span><button data-delown="${k}" aria-label="Törlés">✕</button></li>`).join("")}</ul></section><div class="row">${[["","Egy nap"],["1","Egész hét"]].map(([v,l])=>`<button data-view="${v}" aria-pressed="${!!v===!!S.week}" class="${!!v===!!S.week?"pri":""}">${l}</button>`).join("")}</div>${S.week?`<div class="grid">${DAYS.map((d,a)=>`<section class="box"><h3>${d}</h3>${MEALS.map(([t,l],b)=>`<div class="meal"><b>${l}:</b> ${S.menu[a][b]}</div>`).join("")}</section>`).join("")}</div>`:`<div class="row">${DAYS.map((d,a)=>`<button data-day="${a}" aria-pressed="${a===day}" class="${a===day?"pri":""}">${d}</button>`).join("")}</div><div>${DAYS.map((d,a)=>a!==day?"":`<section class="box"><h3>${d}</h3>${MEALS.map(([t,l],b)=>{const r=by(S.menu[a][b]),m=miss(r);return`<div class="meal"><label><b>${l}</b><select data-slot="${a},${b}">${R.filter(x=>x.t===t).map(x=>`<option${x===r?" selected":""}>${x.n}</option>`).join("")}</select></label><div class="mute">${!r.i.length?"Nincs megadva hozzávaló":m.length?"Hiányzik: "+m.map(i=>i.n).join(", "):"Minden megvan itthon"}</div>${yt(r.n)}</div>`}).join("")}</section>`).join("")}</div>`}`},
+receptek:()=>`<h1>Receptek</h1>${[["r","Reggelik"],["e","Ebédek"],["v","Vacsorák"],["s","Sütemények, édességek"]].map(([t,l])=>`<h2>${l}</h2><div class="grid">${R.filter(r=>r.t===t).map(card).join("")}</div>`).join("")}`,
+kamra:()=>`<h1>Hűtő és kamra</h1><p class="mute">Pipáld ki, ami van otthon. A só, bors és víz nem szerepel, azt adottnak vesszük.</p><section class="box" style="margin-bottom:16px"><h3>Hozzáadás kézzel</h3><div class="row" style="margin:0"><input id="pn" placeholder="pl. brokkoli" aria-label="Alapanyag neve"><select id="pf" aria-label="Hova kerüljön"><option value="1">Hűtőbe</option><option value="">Kamrába</option></select><button class="pri" data-do="pantry">Hozzáadás</button></div></section><div class="grid">${[["Hűtő",true],["Kamra",false]].map(([l,f])=>`<section class="box"><h2>${l}</h2>${all().filter(n=>inFridge(n)===f).map(n=>`<div class="row" style="margin:0;justify-content:space-between"><label class="chk"><input type="checkbox" data-have="${n}"${S.have.includes(n)?" checked":""}>${n}</label>${S.extra.some(x=>x.n===n)?`<button data-delx="${n}" aria-label="${n} törlése">✕</button>`:""}</div>`).join("")}</section>`).join("")}</div><p><button class="pri" data-do="mk">Menü készítése ezekből</button></p>`,
+bevasarlas:()=>`<h1>Bevásárlólista</h1><section class="box"><h3>Mit szeretnél főzni?</h3><div class="row"><input id="dish" list="dl" placeholder="Kezdd el írni, pl. Lecsó"><datalist id="dl">${R.map(r=>`<option value="${r.n}">`).join("")}</datalist><button class="pri" data-do="auto">Hozzávalók a listára</button></div><h3>Saját tétel</h3><div class="row" style="margin:0"><input id="item" placeholder="pl. 2 csomag szalvéta"><button data-do="man">Hozzáadás</button></div></section><ul>${S.list.map((i,k)=>`<li class="${i.done?"done":""}"><label class="chk"><input type="checkbox" data-done="${k}"${i.done?" checked":""}><span>${esc(line(i))}</span></label><button data-del="${k}" aria-label="Törlés">✕</button></li>`).join("")||"<li>Még üres a lista. Írj be egy ételt vagy tételt.</li>"}</ul><div class="row"><button class="pri" data-do="copy">Lista másolása</button><button data-do="doc">Mentés Word-dokumentumba</button><button data-do="clear">Lista törlése</button></div><div id="fb"></div>`};
+function draw(){let p=location.hash.slice(1);if(!V[p])p="fooldal";$("#nav").innerHTML=Object.entries(PAGES).map(([k,l])=>`<a href="#${k}" class="${k===p?"on":""}"><i aria-hidden="true">${{fooldal:"🏠","heti-menu":"📅",receptek:"📖",kamra:"🧺",bevasarlas:"🛒"}[k]}</i><span class="long">${l}</span><span class="short">${{fooldal:"Főoldal","heti-menu":"Menü",receptek:"Receptek",kamra:"Kamra",bevasarlas:"Lista"}[k]}</span></a>`).join("");$("#app").innerHTML=`<p role="status" class="mute">${esc(msg)}</p>`+V[p]()}
+const say=m=>{msg=m;draw()};
+async function doc(){if(!text())return say("Üres a lista, nincs mit menteni.");const dl=await window.claude?.use("downloads");if(!dl||!window.JSZip)return say("Itt nem lehet fájlt menteni. Használd a Lista másolása gombot.");
+const z=new JSZip(),p=t=>`<w:p><w:r><w:t xml:space="preserve">${esc(t)}</w:t></w:r></w:p>`;
+z.file("[Content_Types].xml",'<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+z.file("_rels/.rels",'<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+z.file("word/document.xml",`<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${["Bevásárlólista",...text().split("\n")].map(p).join("")}</w:body></w:document>`);
+try{await dl.save({filename:"bevasarlolista.docx",data:await z.generateAsync({type:"blob"})})}catch(e){say("A mentés nem sikerült vagy megszakadt.")}}
+function copy(){const t=text();if(!t)return say("Üres a lista, nincs mit másolni.");const fail=()=>{$("#fb").innerHTML='<p>Jelöld ki és másold:</p><textarea></textarea>';const a=$("#fb textarea");a.value=t;a.select()};navigator.clipboard?navigator.clipboard.writeText(t).then(()=>say("A lista a vágólapra került."),fail):fail()}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+if(d.view!==undefined){S.week=!!d.view;save();return say("")}
+if(d.day){day=+d.day;return say("")}
+if(d.add)return say(addDishes([d.add]));
+if(d.delx){S.extra=S.extra.filter(x=>x.n!==d.delx);S.have=S.have.filter(n=>n!==d.delx);save();return say("")}
+if(d.delown){const[r]=S.own.splice(+d.delown,1);R.splice(R.findIndex(x=>x.n===r.n),1);S.menu=S.menu&&S.menu.map(day=>day.map((n,b)=>n===r.n?R.find(x=>x.t===MEALS[b][0]).n:n));save();return say("")}
+if(d.do==="pantry"){const n=clean($("#pn").value).toLowerCase();if(!n)return say("Írd be az alapanyag nevét.");if(!all().includes(n))S.extra.push({n,f:!!$("#pf").value});if(!S.have.includes(n))S.have.push(n);save();return say("Hozzáadva és kipipálva: "+n)}
+if(d.do==="own"){const n=clean($("#on").value),t=$("#ot").value,day=$("#od").value;if(!n)return say("Írd be az étel nevét.");if(R.some(x=>x.n.toLowerCase()===n.toLowerCase()))return say("Ilyen nevű étel már van a receptek között.");const r={n,t,s:"",i:$("#oi").value.split(",").map(x=>clean(x).toLowerCase()).filter(Boolean).map(x=>({n:x,q:0,u:""}))};S.own.push(r);R.push(r);if(day!=="")S.menu[+day][MEALS.findIndex(m=>m[0]===t)]=n;save();return say("Elmentve: "+n)}
+if(d.del){S.list.splice(+d.del,1);save();return say("")}
+if(d.do==="gen"){gen();say("Elkészült az új heti menü.")}
+if(d.do==="mk"){gen();msg="A menü a kamrád alapján készült.";location.hash="heti-menu"}
+if(d.do==="weekshop")say(addDishes(S.menu.flat()));
+if(d.do==="auto"){const v=$("#dish").value.trim().toLowerCase(),r=R.find(x=>x.n.toLowerCase()===v);say(r?addDishes([r.n]):"Ez az étel még nincs a receptek között. Válassz a felkínáltakból, vagy írd be a hozzávalókat saját tételként.")}
+if(d.do==="man"){const v=$("#item").value.trim();if(v){add(v,0,"");save();say("")}}
+if(d.do==="clear"){if(b.dataset.sure){S.list=[];save();say("")}else{b.dataset.sure=1;b.textContent="Biztosan törlöd? Kattints újra"}}
+if(d.do==="copy")copy();
+if(d.do==="doc")doc()});
+document.addEventListener("change",e=>{const t=e.target,d=t.dataset;
+if(d.have){S.have=t.checked?[...S.have,d.have]:S.have.filter(n=>n!==d.have);save()}
+if(d.slot){const[a,b]=d.slot.split(",");S.menu[a][b]=t.value;save();say("")}
+if(d.done){S.list[d.done].done=t.checked;save();say("")}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"){const k={pn:"pantry",on:"own",oi:"own"}[e.target.id];if(k)$(`[data-do="${k}"]`).click()}
+if(e.key==="Enter"&&e.target.id==="item")$('[data-do="man"]').click();if(e.key==="Enter"&&e.target.id==="dish")$('[data-do="auto"]').click()});
+let timer;
+const enter=()=>{const a=$("#app");a.classList.add("enter");clearTimeout(timer);timer=setTimeout(()=>a.classList.remove("enter"),900)};
+addEventListener("hashchange",()=>{draw();enter();msg="";scrollTo(0,0)});
+draw();enter();
+</script>
+</body>
+</html>
